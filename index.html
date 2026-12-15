@@ -36,82 +36,91 @@ textarea.long{min-height:320px}
 <body>
 
 <style>
-.hero{background:linear-gradient(180deg,#0c1930 0%,#18304f 62%,#2a4567 100%);color:#fff;position:relative;overflow:hidden}
-.hero .in{max-width:860px;margin:0 auto;padding:28px 16px 0;position:relative;z-index:2}
-.hero svg.land{display:block;width:100%;height:clamp(170px,24vw,260px);margin-top:-6px}
-.chip{display:inline-flex;gap:8px;align-items:center;background:#ffffff14;border:1px solid #ffffff26;padding:6px 12px;border-radius:30px;font-size:.85rem;color:#dfe7f2}
-.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:14px 0 8px;font-weight:800}
-.hero h1 span{color:var(--cu2)}
-.hero p{margin:0;color:#c9d5e4;max-width:560px}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px;max-width:460px}
-.fact{background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:10px 12px}
-.fact b{display:block;font:800 22px Montserrat,sans-serif;color:#fff}
-.fact small{color:#b8c6d8;font-size:.78rem}
-.startgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:-70px;position:relative;z-index:3}
-@media(max-width:720px){.startgrid{grid-template-columns:minmax(0,1fr)}}
-.rules{list-style:none;margin:6px 0 0;padding:0}
-.rules li{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
-.rules li:last-child{border:0}
-.rules i{flex:none;width:30px;height:30px;border-radius:9px;background:var(--soft);color:var(--cu);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem}
+:root{--sky:#f5f0e6;--night:#1d2c4f;--night2:#2a3d66;--cu:#b8892e;--cu2:#e3c27a;--soft:#f8f1e1;--line:#e7dfcf}
+.top{max-width:860px;margin:0 auto;padding:18px 16px 0;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--night);color:var(--cu2);display:grid;place-items:center;font:800 .8rem Montserrat,sans-serif;border:2px solid var(--cu)}
+.top b{display:block;font:700 1rem Montserrat,sans-serif;color:var(--night)}.top small{color:var(--mut)}
+.prem{margin-left:auto;font:700 .7rem Montserrat,sans-serif;color:var(--cu);border:1px solid var(--cu2);background:#fff;padding:4px 10px;border-radius:20px}
+.hcard{background:var(--night);color:#fff;border-radius:22px;padding:26px 24px;margin:16px 0;position:relative;overflow:hidden}
+.hcard::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;border:34px solid #ffffff10}
+.hcard .k{color:var(--cu2);font:700 .78rem Montserrat,sans-serif;letter-spacing:.04em}
+.hcard h1{font-size:clamp(24px,5vw,34px);margin:8px 0 6px}
+.hcard p{margin:2px 0;color:#d6deea}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pills span{border:1px solid #ffffff33;background:#ffffff12;border-radius:20px;padding:5px 12px;font-size:.85rem}
+.roles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:600px){.roles{grid-template-columns:minmax(0,1fr)}}
+.role{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;cursor:pointer;text-align:left;color:var(--ink);box-shadow:0 10px 30px -24px #1d2c4f88;min-height:0;font-weight:400}
+.role:hover{border-color:var(--cu);background:#fff}
+.role .ic{font-size:1.8rem}.role h3{margin:10px 0 4px;color:var(--night)}.role span{color:var(--mut);font-size:.92rem}
+.foot{text-align:center;color:var(--mut);font-size:.85rem;margin:22px 0}
+.back{background:#fff;color:var(--night);border:1px solid var(--line);box-shadow:none;margin-top:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.small{font-size:.8rem;color:var(--mut);margin-top:4px}
+.rulesbox{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:18px}
+.rulesbox h3{margin:0 0 6px;color:var(--night);font-size:1.05rem}
+.rulesbox ul{margin:0;padding-left:1.2em}.rulesbox li{margin:4px 0;font-size:.93rem}
+.pledge{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1.5px solid var(--cu2);border-radius:14px;background:#fff;cursor:pointer;font-size:.94rem}
+.pledge input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--night)}
 .codeinp{letter-spacing:.5em;text-align:center;font:800 26px Montserrat,sans-serif!important}
-.lockcard{border-color:#efc6c6;background:#fff8f8}
-.lockcard h2{color:var(--bad);margin-top:0}
+.lockcard{border-color:#efc6c6;background:#fff8f8}.lockcard h2{color:var(--bad);margin-top:0}
+#wm{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;overflow:hidden}
+#wm div{position:absolute;white-space:nowrap;color:#1d2c4f;opacity:.06;font:700 18px Montserrat,sans-serif;transform:rotate(-24deg)}
 </style>
+<div id="wm"></div>
 <section id="sStart">
-  <header class="hero">
-    <div class="in">
-      <span class="chip">Қазақ әдебиеті · 2-тоқсан · ТЖБ №2</span>
-      <h1>10 «А» сынып:<br><span>«Қаныш Сәтбаев»</span></h1>
-      <p>М. Сәрсеке, роман-эссе. Тоқсандық жиынтық бағалау: тест, талдау және сыни пікір.</p>
-      <div class="facts">
-        <div class="fact"><b>9</b><small>тапсырма</small></div>
-        <div class="fact"><b>30</b><small>балл</small></div>
-        <div class="fact"><b>45</b><small>минут</small></div>
-        <div class="fact"><b>3</b><small>бөлім</small></div>
+  <div class="top"><div class="logo">ТЖБ</div><div><b>Әділ Бағалау</b><small>ТЖБ платформасы</small></div><span class="prem">PREMIUM</span></div>
+  <div class="wrap">
+    <div id="home">
+      <div class="hcard">
+        <div class="k">ТОҚСАНДЫҚ ЖИЫНТЫҚ БАҒАЛАУ · №2</div>
+        <h1>«Қазақ әдебиеті» · 10-сынып</h1>
+        <p>2-тоқсан бойынша жиынтық бағалау</p>
+        <p>М. Сәрсеке «Қаныш Сәтбаев» роман-эссесі</p>
+        <div class="pills"><span>9 тапсырма</span><span>30 балл</span><span>45 минут</span><span>Автоматты тексеру</span><span>Word есеп</span></div>
+      </div>
+      <div class="roles">
+        <button class="role" id="bRoleS"><div class="ic">🎓</div><h3>Оқушы</h3><span>Сабақ кодымен кіріп, ТЖБ жұмысын орындау</span></button>
+        <button class="role" id="bTeacher"><div class="ic">🧑‍🏫</div><h3>Мұғалім</h3><span>Сабақ кодын алу, жұмыстарды жүктеу, статистика, ТЖБ талдауы</span></button>
+      </div>
+      <div class="foot">Академиялық адалдық · Барлық жұмыс тек сабақта, өз бетімен орындалады</div>
+    </div>
+    <div id="entry" class="hide">
+      <button class="back" id="bBackHome">← Артқа</button>
+      <div class="card" id="startForm">
+        <h2 style="margin:0 0 6px;font-size:1.35rem;color:var(--night)">Жұмысқа кіру</h2>
+        <div class="grid2">
+          <div><label class="f" for="fName">Аты-жөні</label><input type="text" id="fName" placeholder="Мысалы: Әлиева Аружан" autocomplete="off"></div>
+          <div><label class="f" for="fClass">Сыныбы</label><input type="text" id="fClass" value="10 «А»" autocomplete="off"></div>
+        </div>
+        <label class="f" for="fDate">Күні (өзің жаз)</label>
+        <input type="text" id="fDate" placeholder="Мысалы: «15» желтоқсан 2026 ж." autocomplete="off">
+        <label class="f" for="fPhone">Мұғалімнің WhatsApp / Telegram нөмірі</label>
+        <input type="tel" id="fPhone" placeholder="+7 7__ ___ __ __" autocomplete="off">
+        <div class="small">Жұмыс осы нөмірге жіберіледі. Нөмірді мұғалімнен сұрап, өзің тер.</div>
+        <label class="f" for="fCode">Сабақ коды (тақтада жазылған)</label>
+        <input type="tel" id="fCode" class="codeinp" maxlength="4" inputmode="numeric" placeholder="_ _ _ _" autocomplete="off">
+        <div class="rulesbox">
+          <h3>Жұмыс ережесі</h3>
+          <ul>
+            <li>Уақыт: <b>45 минут</b>. Уақыт біткенде жұмыс автоматты тоқтайды.</li>
+            <li>Басқа бетке, браузерге не қосымшаға шықсаң, жұмыс <b>бұғатталып, жойылады</b>. Қайта «Бастау» басылса да кіруге болмайды.</li>
+            <li>Мәтінді көшіру және сырттан қою жабық. Дауыспен теру де болмайды. Қоюға әрекет етсең, балл кемиді.</li>
+            <li>Экранда атың мен уақыт су белгісі ретінде тұрады.</li>
+            <li>Барлық тапсырма орындалмайынша жұмыс жіберілмейді.</li>
+            <li>Жұмыс біткен соң Word файлын мұғалімге WhatsApp не Telegram арқылы жібересің.</li>
+          </ul>
+        </div>
+        <label class="pledge"><input type="checkbox" id="fPledge"><span><b>Адалдық уәдесі.</b> Бұл жұмысты өзім, ешкімнің көмегінсіз, ешқандай дереккөзге, телефонға, жасанды интеллектке қарамай орындаймын.</span></label>
+        <div class="row" style="margin-top:16px"><button id="bStart" style="flex:1" disabled>▶ Бастау</button></div>
       </div>
     </div>
-    <svg class="land" viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <circle cx="960" cy="92" r="46" fill="#f3b27a" opacity=".9"/>
-      <circle cx="960" cy="92" r="80" fill="#f3b27a" opacity=".12"/>
-      <path d="M0 190 L120 120 L210 165 L330 80 L450 150 L560 105 L690 170 L800 110 L930 160 L1050 95 L1200 150 V260 H0Z" fill="#2f4d72"/>
-      <path d="M0 215 L150 160 L260 200 L400 140 L520 195 L660 150 L780 205 L900 160 L1030 200 L1200 170 V260 H0Z" fill="#3d5f87"/>
-      <g stroke="#d0783a" stroke-width="5" fill="none" stroke-linecap="round">
-        <path d="M770 232 L800 120 L830 232"/><path d="M780 195 H820 M788 160 H812"/><path d="M800 120 V100"/>
-        <circle cx="800" cy="100" r="10" fill="#10203a"/>
-      </g>
-      <path d="M0 236 C200 222 420 244 600 232 C800 220 1000 246 1200 230 V260 H0Z" fill="#e9eef5"/>
-    </svg>
-  </header>
-  <div class="wrap">
-    <div class="startgrid">
-      <div class="card" id="startForm">
-        <h2 style="margin:0 0 2px;font-size:1.3rem">Жұмысты бастау</h2>
-        <div class="mut">Деректерді толтырып, мұғалім берген кодты енгізіңіз.</div>
-        <label class="f" for="fName">Аты-жөніңіз</label>
-        <input type="text" id="fName" placeholder="Тегі, аты" autocomplete="off">
-        <label class="f" for="fClass">Сынып</label>
-        <input type="text" id="fClass" value="10 «А»" autocomplete="off">
-        <label class="f" for="fCode">Сабақ коды</label>
-        <input type="tel" id="fCode" class="codeinp" maxlength="4" inputmode="numeric" placeholder="····" autocomplete="off">
-        <div class="row" style="margin-top:18px"><button id="bStart" style="flex:1">Бастау →</button></div>
-        <div class="row" style="margin-top:10px"><button class="sec" id="bTeacher" style="flex:1">Мұғалім бөлімі</button></div>
-      </div>
-      <div class="card lockcard hide" id="lockedBox">
-        <h2>Жұмыс аннулданды</h2>
-        <p>Бұл құрылғыда жұмыс кезінде басқа бетке не қолданбаға шығу тіркелді, сондықтан жұмыс бұғатталды. Қайта бастауға болмайды.</p>
-        <p class="mut">Аннулданған жұмыстың Word файлын мұғалімге жіберіңіз.</p>
-        <div class="row"><button id="bLockedDoc">Word файлын алу</button><button class="sec" id="bTeacher2">Мұғалім бөлімі</button></div>
-      </div>
-      <div class="card">
-        <h2 style="margin:0;font-size:1.15rem">Ережелер</h2>
-        <ul class="rules">
-          <li><i>45</i><span>Жұмыс уақыты — 45 минут. Уақыт біткенде жұмыс өзі аяқталады.</span></li>
-          <li><i>!</i><span>Басқа бетке, браузерге не қолданбаға шықсаңыз, жұмыс бұғатталып, <b>аннулданады</b>.</span></li>
-          <li><i>⌀</i><span>Мәтін қою және дауыспен жазу жабық. Қоюға әрекет етсеңіз, балл кемітіледі.</span></li>
-          <li><i>✓</i><span>Барлық тапсырманы орындамай жұмыс жіберілмейді.</span></li>
-          <li><i>W</i><span>Соңында жұмысыңызды Word файлы ретінде мұғалімге жібересіз.</span></li>
-        </ul>
-      </div>
+    <div class="card lockcard hide" id="lockedBox">
+      <h2>Жұмыс аннулданды</h2>
+      <p>Бұл құрылғыда жұмыс кезінде басқа бетке не қолданбаға шығу тіркелді, сондықтан жұмыс бұғатталды. Қайта бастауға болмайды.</p>
+      <p class="mut">Аннулданған жұмыстың Word файлын мұғалімге жіберіңіз.</p>
+      <div class="row"><button id="bLockedDoc">Word файлын алу</button><button class="sec" id="bTeacher2">Мұғалім бөлімі</button></div>
     </div>
   </div>
 </section>
@@ -496,15 +505,23 @@ window.addEventListener("focus",function(){clearTimeout(blurT)});
 
 /* ===== БАСТАУ ===== */
 function begin(){
-  var name=$("fName").value.trim(),cls=$("fClass").value.trim(),code=$("fCode").value.trim();
+  var name=$("fName").value.trim(),cls=$("fClass").value.trim(),code=$("fCode").value.trim(),dt=$("fDate").value.trim(),ph=$("fPhone").value.replace(/[^\d+]/g,"");
   if(words(name).length<2){toast("Тегіңіз бен атыңызды толық жазыңыз.");return}
+  if(!dt){toast("Күнін жазыңыз.");return}
+  if(ph.replace(/\D/g,"").length<10){toast("Мұғалімнің WhatsApp / Telegram нөмірін толық жазыңыз.");return}
+  if(!$("fPledge").checked){toast("Адалдық уәдесіне белгі қойыңыз.");return}
   var ok=false,d=today();for(var n=0;n<200;n++){if(codeFor(d,n)===code){ok=true;break}}
   if(!ok){toast("Сабақ коды қате немесе ескірген. Мұғалімнен сұраңыз.");return}
-  S={id:h32(name+Date.now()).toString(36),name:name,cls:cls,startAt:Date.now(),active:true,ans:{},pasteTries:0,ord:{}};
+  S={id:h32(name+Date.now()).toString(36),name:name,cls:cls,date:dt,phone:ph,pledge:true,startAt:Date.now(),active:true,ans:{},pasteTries:0,ord:{}};
   TESTS.forEach(function(q){var a=q.o.map(function(_,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}S.ord['t'+q.n]=a});
   save();startRun();
 }
+function wmOn(on){var w=$("wm");if(!on){w.style.display="none";return}
+  var t=new Date(S.startAt),lab=S.name+" · "+(t.getHours()<10?"0":"")+t.getHours()+":"+(t.getMinutes()<10?"0":"")+t.getMinutes()+" · "+(S.date||""),h="";
+  for(var y=0;y<12;y++)for(var x=0;x<4;x++)h+='<div style="top:'+(y*120-40)+'px;left:'+(x*340-60+(y%2)*170)+'px">'+esc(lab)+'</div>';
+  w.innerHTML=h;w.style.display="block"}
 function startRun(){
+  wmOn(true);
   show("sTest");$("bar").style.display="block";$("who").textContent=S.name;renderTest();keepAwake();
   clearInterval(timerInt);timerInt=setInterval(tick,1000);tick();
   if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){})}
@@ -534,7 +551,7 @@ function tryFinish(auto){
 function finish(){
   if(finishing)return;finishing=true;
   clearInterval(timerInt);S.active=false;S.endAt=Date.now();S.result=evaluate();save();
-  $("bar").style.display="none";try{wake&&wake.release()}catch(e){}
+  $("bar").style.display="none";wmOn(false);try{wake&&wake.release()}catch(e){}
   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
   renderResult();
 }
@@ -553,7 +570,7 @@ function renderResult(){
       (r.crit.d[5]<2?'<p class="hint" style="margin-bottom:0">Сауаттылыққа назар аударыңыз: сөйлем басы бас әріппен, қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ, і) дұрыс жазылуы керек.</p>':'')+'</div>';
   }
   h+='<div class="card"><h2 style="margin:0 0 4px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2><p class="mut" style="margin-top:0">Жұмысыңыз Word файлы болып дайындалды. Батырманы басып, WhatsApp не Telegram-ды таңдап, мұғаліміңізге жіберіңіз. Батырма ашылмаса, файлды жүктеп алып, чатқа тіркеп жіберіңіз.</p><div class="row">'+
-     (canShare()?'<button id="bShare" style="flex:1">WhatsApp / Telegram арқылы жіберу</button>':'')+'<button class="'+(canShare()?'sec':'')+'" id="bDoc" style="flex:1">Word файлын жүктеп алу</button></div></div>';
+     (canShare()?'<button id="bShare" style="flex:1">WhatsApp / Telegram арқылы жіберу</button>':'')+'<button class="'+(canShare()?'sec':'')+'" id="bDoc" style="flex:1">Word файлын жүктеп алу</button></div>'+(S.phone?'<p class="mut" style="margin:12px 0 0">Мұғалімнің нөмірі: <b>'+esc(S.phone)+'</b> · <a href="https://wa.me/'+esc(S.phone.replace(/\D/g,""))+'" target="_blank" rel="noopener">WhatsApp чатын ашу</a></p>':'')+'</div>';
   $("sResult").innerHTML=h;show("sResult");
   $("bDoc").onclick=downloadDoc;if($("bShare"))$("bShare").onclick=shareDoc;
 }
@@ -568,7 +585,7 @@ function docHtml(){
   var x='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>ТЖБ №2</title>'+
     '<style>body{font-family:"Times New Roman";font-size:13pt}td,th{border:1px solid #999;padding:4px}table{border-collapse:collapse}h1{font-size:16pt}h2{font-size:14pt}</style></head><body>';
   x+='<h1>«Қазақ әдебиеті» ТЖБ №2 (2-тоқсан) — 10 «А» сынып</h1>';
-  x+='<p><b>Оқушы:</b> '+esc(S.name)+'<br><b>Сынып:</b> '+esc(S.cls)+'<br><b>Күні:</b> '+dt.toLocaleString("kk-KZ")+'</p>';
+  x+='<p><b>Оқушы:</b> '+esc(S.name)+'<br><b>Сынып:</b> '+esc(S.cls)+'<br><b>Күні:</b> '+esc(S.date||"")+' (жіберілген уақыты: '+dt.toLocaleString("kk-KZ")+')<br><b>Адалдық уәдесі:</b> '+(S.pledge?'белгі қойылған':'—')+'</p>';
   if(r.annulled)x+='<p style="color:#a8323a"><b>ЖҰМЫС АННУЛДАНДЫ:</b> '+esc(S.annulReason||"")+'</p>';
   else x+='<p><b>Жалпы балл:</b> '+r.total+' / 30 &nbsp; <b>Баға:</b> «'+r.grade+'»'+(r.penalty?' &nbsp; (адалдық айыппұлы: −'+r.penalty+')':'')+'</p>';
   x+='<h2>1-бөлім</h2><table><tr><th>№</th><th>Жауабы</th><th>Балл</th></tr>';
@@ -696,6 +713,9 @@ function excel(){
 
 /* ===== ОҚИҒАЛАР ===== */
 $("bStart").onclick=begin;
+$("bRoleS").onclick=function(){$("home").classList.add("hide");$("entry").classList.remove("hide");window.scrollTo(0,0)};
+$("bBackHome").onclick=function(){$("entry").classList.add("hide");$("home").classList.remove("hide")};
+$("fPledge").onchange=function(){$("bStart").disabled=!this.checked};
 function openTeacher(){show("sTeacher");$("tLogin").classList.remove("hide");$("tPanel").classList.add("hide");$("tPin").value=""}
 $("bTeacher").onclick=openTeacher;$("bTeacher2").onclick=openTeacher;
 $("bTBack").onclick=function(){show("sStart")};
@@ -711,7 +731,7 @@ $("fCode").addEventListener("input",function(){this.value=this.value.replace(/\D
 
 function initStart(){
   var locked=localStorage.getItem(LOCK)==="1";
-  $("startForm").classList.toggle("hide",locked);$("lockedBox").classList.toggle("hide",!locked);
+  $("home").classList.toggle("hide",locked);$("entry").classList.add("hide");$("lockedBox").classList.toggle("hide",!locked);
   $("bLockedDoc").classList.toggle("hide",!(S&&S.result));
 }
 (function boot(){
