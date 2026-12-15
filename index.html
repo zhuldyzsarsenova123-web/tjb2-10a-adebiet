@@ -105,6 +105,7 @@ textarea.long{min-height:320px}
           <h3>Жұмыс ережесі</h3>
           <ul>
             <li>Уақыт: <b>45 минут</b>. Уақыт біткенде жұмыс автоматты тоқтайды.</li>
+            <li><b>Уақыт бағдары:</b> 1–5-тапсырма — 5 мин, 6–8-тапсырма — 20 мин, 9-тапсырма — 15 мин, тексеру — 5 мин. Қиын сұраққа кідірме, соңында қайта орал.</li>
             <li>Басқа бетке, браузерге не қосымшаға шықпа: екі рет ескертіледі, <b>үшінші ретте жұмыс бұғатталады</b>. 2 минуттан ұзақ шықсаң, бірден бұғатталады. Әр шығу мұғалімге көрінеді.</li>
             <li>Мәтінді көшіру және сырттан қою жабық. Дауыспен теру де болмайды. Қоюға әрекет етсең, балл кемиді.</li>
             <li>Экранда атың мен уақыт су белгісі ретінде тұрады.</li>
@@ -266,18 +267,18 @@ var OPEN = [
  {n:6,q:"М. Сәрсекенің «Қаныш Сәтбаев» роман-эссесінің композициялық ерекшелігіне талдау жасаңыз.",
   d:["Сюжеттік-композициялық талдау жасайды","Мысалдармен дәлелдейді","Нақты дәлелдер арқылы өз көзқарасын білдіреді"],m:[2,2,1],
   k1:["композиц","бөлім","үш бөлім","сюжет","құрылым","басталу","шиеленіс","шарықта","шешім","хронолог","роман-эссе","эссе","деректі","баянаула","ұлытау","алатау","сібір","кезең","тарау","жанр","әңгімеле","баяндал","ретімен","кенжетай","томск","ғұмырнама","эпиграф","өмірбаян","бірінші бөлім","екінші бөлім","үшінші бөлім","деректер","құжат","хат","естелік"],
-  min:40},
+  min:25},
  {n:7,q:"«Ұлытау жотасында» бөліміндегі оқиғаларды талдап жазыңыз.",
   d:["Кейіпкер әрекетін көрсетеді","Өз көзқарасын білдіреді","Қорытынды пікір жазады"],m:[2,2,1],
   k1:["ұлытау","жезқазған","қарсақбай","мыс","кен","геолог","барлау","зауыт","инженер","трест","экспедиция","кенорын","қаныш","сәтбаев","еңбек","жұмыс","ашты","зерттеу","қуғын","айып","жала","бұрғы","руда","ғалым","ізде","кеңгір","атбасар","байқоңыр","геолком","серго","орджоникидзе","яговкин","таисия","мәскеу","түсті металл","темір жол","қала","халком","қыспақ","шырғалаң","ғұлама","комбинат","шахта"],
-  min:40},
+  min:25},
  {n:8,q:"Қаныш Сәтбаевтың кен өндіру ісіндегі жанқиярлық еңбегін «Алатау баурайында» бөлімі бойынша дәлелдеп жазыңыз.",
   d:["Кейіпкер еңбегін дәлелдеп жазады","Мысалдар келтіреді","Тақырыпқа сай түйін жасайды"],m:[2,2,1],
   k1:["кен","мыс","марганец","жезді","соғыс","майдан","1941","академия","ғылым","геолог","жанқияр","еңбек","өндір","зауыт","металл","жезқазған","ғалым","президент","қаныш","сәтбаев","алатау","ізде","барлау","ел","отан","кенорын","институт","жезді","қарағанды","алматы","филиал","металлоген","карта","ертіс","орал","сыйлық","қиянат","ұлыбритания","альбион","комитет","кеңес","ақиқат","ғылым орда"],
-  min:40}
+  min:25}
 ];
 var CRIT = {n:9,q:"Елбасы Н. Ә. Назарбаевтың: «Жақсы шығарма – жан серігің. Сәтті сомдалған кейіпкермен қоса қуантады, ойландырады, мұңайтады. Жаңа шығармаларды әр кез оқуға уақыт табамын. «ЖЗЛ» сериясымен шыққан Медеу Сәрсекенің Қаныш Сәтбаев пен Ебіней Бөкетов жайлы терең зерттеуден туған кітабын сүйсіне оқыдым. Соңғы екі шығарма кәнігі металлург ретінде маған жаныма ерекше жақын», – деген пікіріне сүйеніп, сыни пікір жазыңыз.",
-  d:["Берілген сыни пікірді негізге алады","Өз ойын, көзқарасын білдіреді","Ойын нақты дәлелдермен дәлелдейді","Қорытынды пікір білдіреді","Сыни пікірдің стилін сақтайды","Орфографиялық нормаға сай жазады"],m:[1,1,2,2,2,2],min:100};
+  d:["Берілген сыни пікірді негізге алады","Өз ойын, көзқарасын білдіреді","Ойын нақты дәлелдермен дәлелдейді","Қорытынды пікір білдіреді","Сыни пікірдің стилін сақтайды","Орфографиялық нормаға сай жазады"],m:[1,1,2,2,2,2],min:60};
 
 /* ===== КӨМЕКШІ ===== */
 function $(id){return document.getElementById(id)}
@@ -333,17 +334,17 @@ function scoreOpen(o,t){
   if(!realness(t))return {d:[0,0,0],tot:0,note:[w?"Мағыналы мәтін жазылмаған.":"Жауап жазылмаған."],w:w};
   /* Тыныс белгісін қоймаған оқушы ұтылмасын: сөйлем саны сөз санымен де есептеледі */
   var e=Math.max(s,Math.floor(w/9)),topic=rel+nm,tot,d;
-  if(o.n===6)d=[topic>=1?1:0,(ex||nm)?1:0,(op||ex||e>=4)?1:0];
-  else if(o.n===7)d=[topic>=1?1:0,(op||e>=3)?1:0,(co||e>=4)?1:0];
-  else d=[topic>=1?1:0,(ex||nm)?1:0,(co||e>=4)?1:0];
+  if(o.n===6)d=[topic>=1?1:0,(ex||nm)?1:0,(op||ex||e>=3)?1:0];
+  else if(o.n===7)d=[topic>=1?1:0,(op||e>=2)?1:0,(co||e>=3)?1:0];
+  else d=[topic>=1?1:0,(ex||nm)?1:0,(co||e>=3)?1:0];
   var full=d[0]+d[1]+d[2];
-  if(e>=4&&topic>=2&&full===3)tot=5;
-  else if(e>=3&&topic>=1)tot=4;
+  if(e>=3&&topic>=2&&full===3)tot=5;
+  else if(e>=2&&topic>=1)tot=4;
   else if(topic>=1)tot=3;
   else tot=2;
-  if(tot<5&&e<4)note.push("Толық балл үшін 4–5 сөйлем жазу керек.");
+  if(tot<5&&e<3)note.push("Толық балл үшін 3–4 сөйлем жазу керек.");
   if(topic===0)note.push("Тақырыпқа қатысты нақты дерек аз, жазғаны ескерілді.");
-  else if(tot===4&&e>=4)note.push("Толық балл үшін шығармадан нақты мысал мен түйін керек.");
+  else if(tot===4&&e>=3)note.push("Толық балл үшін шығармадан нақты мысал мен түйін керек.");
   return {d:fitD([d[0]?o.m[0]:0,d[1]?o.m[1]:0,d[2]?o.m[2]:0],o.m,tot),tot:tot,note:note,w:w};
 }
 
@@ -383,10 +384,10 @@ function scoreCrit(t,allText){
   if(!realness(t))return {d:[0,0,0,0,0,0],tot:0,lit:2,note:[w?"Мағыналы мәтін жазылмаған.":"Жауап жазылмаған."],w:w};
   var e=Math.max(s,Math.floor(w/9)),b=hits(t,BASE),op=hits(t,OP),ex=hits(t,EX),nm=hits(t,NAMES),co=hits(t,CO),g=hits(t,GENRE),topic=b+nm+hits(t,WORK);
   var gc=genreCheck(t),gok=gc.filter(function(x){return x[1]}).length,tot;
-  if(w>=80&&topic>=2&&gok>=5)tot=10;
-  else if(w>=60&&topic>=2&&gok>=4)tot=9;
-  else if(w>=45&&topic>=1&&gok>=3)tot=8;
-  else if(w>=25&&topic>=1&&gok>=2)tot=7;
+  if(w>=55&&topic>=2&&gok>=5)tot=10;
+  else if(w>=45&&topic>=2&&gok>=4)tot=9;
+  else if(w>=32&&topic>=1&&gok>=3)tot=8;
+  else if(w>=20&&topic>=1&&gok>=2)tot=7;
   else if(topic>=1&&(w>=18||e>=3))tot=6;
   else tot=5;
   /* Сауаттылық бағаны түсірмейді, тек сол баға ішінде 1 балл кемітеді */
@@ -395,7 +396,7 @@ function scoreCrit(t,allText){
   fitD(d,CRIT.m,tot,5);
   var miss=gc.filter(function(x){return !x[1]}).map(function(x){return x[0]});
   if(tot<10&&miss.length)note.push("Сыни мақала талаптарынан жетіспейтіні: "+miss.join("; ")+".");
-  if(w<CRIT.min)note.push("Ұсынылатын көлем — "+CRIT.min+" сөзден көп, жазылғаны — "+w+" сөз.");
+  if(w<CRIT.min)note.push("Ұсынылатын көлем — 60–80 сөз, жазылғаны — "+w+" сөз.");
   return {d:d,tot:tot,lit:lit,note:note,w:w};
 }
 
@@ -437,13 +438,13 @@ function renderTest(){
   h+='<div class="sec-h"><div class="n">2</div><h2>Талдау</h2><span class="pt">15 балл</span></div>';
   OPEN.forEach(function(o){
     h+='<div class="card task" id="task_o'+o.n+'"><div class="qhead"><div class="qnum">'+o.n+'</div><div class="qtext">'+esc(o.q)+'</div><span class="qpts">5 балл</span></div>'+
-      '<div class="hint"><b>Көлемі: 4–5 сөйлем.</b> Бағаланады: '+o.d.map(esc).join(" · ")+'</div>'+
-       '<textarea data-k="o'+o.n+'" data-min="'+o.min+'" data-s="4" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Жауабыңызды осында жазыңыз…">'+esc(S.ans["o"+o.n]||"")+'</textarea><div class="wc" id="wc_o'+o.n+'"></div></div>'});
+      '<div class="hint"><b>Көлемі: 3–4 сөйлем.</b> Бағаланады: '+o.d.map(esc).join(" · ")+'</div>'+
+       '<textarea data-k="o'+o.n+'" data-min="'+o.min+'" data-s="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Жауабыңызды осында жазыңыз…">'+esc(S.ans["o"+o.n]||"")+'</textarea><div class="wc" id="wc_o'+o.n+'"></div></div>'});
   h+='<div class="sec-h"><div class="n">3</div><h2>Сыни пікір</h2><span class="pt">10 балл</span></div>';
   var qi=CRIT.q.indexOf("«"),qe=CRIT.q.lastIndexOf("»");
   h+='<div class="card task" id="task_c9"><div class="qhead"><div class="qnum">9</div><div class="qtext">Елбасы Н. Ә. Назарбаевтың пікіріне сүйеніп, сыни пікір жазыңыз.</div><span class="qpts">10 балл</span></div>'+
      '<div class="quote">'+esc(CRIT.q.slice(qi,qe+1))+'</div>'+
-     '<div class="hint"><b>Сыни мақала талаптары:</b><br>'+genreCheck("").map(function(x,i){return (i+1)+'. '+x[0]}).join('<br>')+'<br>Сауатты, ғылыми-публицистикалық стильде жазыңыз. Ұсынылатын көлем — '+CRIT.min+' сөзден көп.</div>'+
+     '<div class="hint"><b>Сыни мақала талаптары:</b><br>'+genreCheck("").map(function(x,i){return (i+1)+'. '+x[0]}).join('<br>')+'<br>Сауатты, ғылыми-публицистикалық стильде жазыңыз. Ұсынылатын көлем — 60–80 сөз.</div>'+
      '<textarea class="long" data-k="c9" data-min="'+CRIT.min+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Сыни пікіріңізді осында жазыңыз…">'+esc(S.ans.c9||"")+'</textarea><div class="wc" id="wc_c9"></div></div>';
   h+='<div class="card finish"><h2 style="margin:0 0 4px;font-size:1.2rem">Жұмысты аяқтау</h2><div class="mut">Барлық 9 тапсырма орындалғанын тексеріңіз.</div><div class="row" style="margin-top:14px"><button id="bFinish" style="flex:1">Аяқтау және жіберу</button></div><div id="finMsg" style="margin-top:10px"></div></div>';
   $("sTest").innerHTML=h;
@@ -463,7 +464,7 @@ function prog(){
 
 function updWC(ta){var k=ta.dataset.k,w=words(ta.value).length,m=+ta.dataset.min,e=$("wc_"+k);
   if(ta.dataset.s){var sc=sents(ta.value).length,ms=+ta.dataset.s;
-    e.innerHTML='<span>Сөйлем саны: <b>'+sc+'</b>'+(w<MIN_SEND?' · тым қысқа, жіберілмейді':sc<ms?' · толық емес, 4–5 сөйлем жазыңыз':' · жақсы')+'</span><span class="m"><div style="width:'+Math.min(100,sc/ms*100)+'%"></div></span>';
+    e.innerHTML='<span>Сөйлем саны: <b>'+sc+'</b>'+(w<MIN_SEND?' · тым қысқа, жіберілмейді':sc<ms?' · толық емес, 3–4 сөйлем жазыңыз':' · жақсы')+'</span><span class="m"><div style="width:'+Math.min(100,sc/ms*100)+'%"></div></span>';
     e.classList.toggle("lo",sc<ms||w<MIN_SEND);return}
   e.innerHTML='<span>Сөз саны: <b>'+w+'</b>'+(w<MIN_SEND?' · тым қысқа, жіберілмейді':w<m?' · толық емес, толықтырыңыз ('+m+'+ сөз)':' · жақсы')+'</span><span class="m"><div style="width:'+Math.min(100,w/m*100)+'%"></div></span>';e.classList.toggle("lo",w<m)}
 
@@ -490,6 +491,9 @@ function tick(){
   if(!S||!S.active)return;
   var l=left(),m=Math.floor(l/60),s=l%60;$("timer").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
   $("timer").classList.toggle("warn",l<=300);
+  var used=DURATION-l;
+  if(used>=300&&used<390&&!S.p1){S.p1=1;save();toast("⏱ 5 минут өтті: тест бітсе, 6-тапсырмаға көш.",7000)}
+  if(used>=1500&&used<1590&&!S.p2){S.p2=1;save();toast("⏱ 25 минут өтті: 9-тапсырмаға (10 балл) көш, қалғанын соңында толықтырасың.",7000)}
   if(l<=300&&!S.w5){S.w5=1;save();toast("⚠️ Уақыт аяқталуына 5 минут қалды!",6000)}
   if(l<=60&&!S.w1){S.w1=1;save();toast("⚠️ 1 минут қалды! Жұмыс өзі аяқталады.",6000)}
   if(l<=0)tryFinish(true);
@@ -580,11 +584,11 @@ function tryFinish(auto){
   if(!auto){
     var m=missing();
     if(m.length){$("finMsg").innerHTML='<span style="color:#ff9b9b">Жұмыс жіберілмейді: '+m.join(", ")+'-тапсырма орындалмаған не тым қысқа (бес-алты сөз ғана). Толықтырып, қайта басыңыз.</span>';toast("Жіберілмейді: "+m.join(", ")+"-тапсырма орындалмаған не тым қысқа.");return}
-    var short=[];OPEN.forEach(function(o){if(sents(S.ans["o"+o.n]).length<4)short.push(o.n)});if(words(S.ans.c9).length<CRIT.min)short.push(9);
+    var short=[];OPEN.forEach(function(o){if(sents(S.ans["o"+o.n]).length<3)short.push(o.n)});if(words(S.ans.c9).length<CRIT.min)short.push(9);
     var gm=genreCheck(S.ans.c9||"").filter(function(x){return !x[1]}).map(function(x){return x[0]});
     if((short.length||gm.length)&&!S.shortWarned){S.shortWarned=1;save();
       var msg='';
-      if(short.length)msg+=short.join(", ")+'-тапсырма көрсетілген көлемнен аз (6–8-тапсырма: 4–5 сөйлем, 9-тапсырма: '+CRIT.min+'+ сөз) — толық емес. ';
+      if(short.length)msg+=short.join(", ")+'-тапсырма көрсетілген көлемнен аз (6–8-тапсырма: 3–4 сөйлем, 9-тапсырма: '+CRIT.min+'+ сөз) — толық емес. ';
       if(gm.length)msg+='9-тапсырмада сыни мақала талаптары толық орындалмаған: '+gm.map(esc).join('; ')+'. ';
       $("finMsg").innerHTML='<span style="color:#f3b27a">'+msg+'Аяқтаңыз, толықтырыңыз. Солай жібергіңіз келсе, «Аяқтау және жіберу» батырмасын тағы бір басыңыз.</span>';
       toast("Жұмыс толық емес — толықтырыңыз.");return}
