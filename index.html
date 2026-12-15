@@ -602,11 +602,11 @@ function renderResult(){
       (r.penalty?'<p style="color:var(--bad);margin-bottom:0">Академиялық адалдық айыппұлы: −'+r.penalty+' балл</p>':'')+
       (r.crit.d[5]<2?'<p class="hint" style="margin-bottom:0">Сауаттылыққа назар аударыңыз: сөйлем басы бас әріппен, қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ, і) дұрыс жазылуы керек.</p>':'')+'</div>';
   }
-  var wn=waNum();
-  h+='<div class="card"><h2 style="margin:0 0 4px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2><p class="mut" style="margin-top:0">Батырманы бассаңыз, Word файлы телефонға жүктеледі де, мұғалімнің WhatsApp чаты'+(wn?' (<b>+'+wn+'</b>)':'')+' ашылады.</p>'+
-     (wn?'<button id="bWa" style="width:100%">Мұғалімге WhatsApp-пен жіберу</button>':'')+
-     '<div class="hint" style="margin-bottom:12px"><b>Чат ашылған соң:</b><br>1. 📎 белгісін басып, «Құжат» (Документ) таңдаңыз.<br>2. <b>'+esc(fileName())+'</b> файлын таңдаңыз.<br>3. «Жіберу» батырмасын басыңыз.</div>'+
-     '<div class="row"><button class="sec" id="bDoc" style="flex:1">Word файлын жүктеп алу</button>'+(canShare()?'<button class="sec" id="bShare" style="flex:1">Telegram не басқа жолмен жіберу</button>':'')+'</div></div>';
+  var wn=waNum(),sh=canShare(),num=wn?' (<b>+'+wn+'</b>)':'';
+  h+='<div class="card"><h2 style="margin:0 0 12px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2>'+
+     (sh?'<button id="bShare" style="width:100%">Word файлын мұғалімге жіберу</button><div class="hint" style="margin-bottom:12px">Батырманы басыңыз → <b>WhatsApp</b> таңдаңыз → мұғалімнің чатын'+num+' таңдаңыз → «Жіберу». Word файлы өзі тіркеліп тұрады.</div>'
+       :(wn?'<button id="bWa" style="width:100%">Мұғалімге WhatsApp-пен жіберу</button>':'')+'<div class="hint" style="margin-bottom:12px">Word файлы жүктеледі де, мұғалімнің чаты'+num+' ашылады. Чатта 📎 → «Құжат» басып, <b>'+esc(fileName())+'</b> файлын таңдап, жіберіңіз.</div>')+
+     '<div class="row"><button class="sec" id="bDoc" style="flex:1">Word файлын жүктеп алу</button></div></div>';
   $("sResult").innerHTML=h;show("sResult");
   resumeBox($("resResume"));$("bDoc").onclick=downloadDoc;if($("bWa"))$("bWa").onclick=sendWa;if($("bShare"))$("bShare").onclick=shareDoc;
 }
@@ -700,7 +700,11 @@ function sendWa(){
   if(!window.open(u,"_blank"))location.href=u;
 }
 function shareDoc(){var f=new File([docBlob()],fileName(),{type:DOCX});
-  navigator.share({files:[f],title:"ТЖБ №2 — "+S.name}).catch(function(){downloadDoc()})}
+  navigator.share({files:[f],title:"ТЖБ №2 — "+S.name}).catch(function(e){
+    if(e&&e.name==="AbortError")return;
+    /* Телефон файлды бөлісуге рұқсат бермесе: жүктеп, чатты ашу */
+    if(waNum())sendWa();else downloadDoc();
+    toast("Word файлы жүктелді. Чатта 📎 → «Құжат» арқылы тіркеп жіберіңіз.",7000)})}
 
 /* ===== МҰҒАЛІМ ===== */
 var TK="tjb2_10a_adeb_teacher";
