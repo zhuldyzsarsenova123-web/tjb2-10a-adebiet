@@ -105,7 +105,7 @@ textarea.long{min-height:320px}
           <h3>Жұмыс ережесі</h3>
           <ul>
             <li>Уақыт: <b>45 минут</b>. Уақыт біткенде жұмыс автоматты тоқтайды.</li>
-            <li>Басқа бетке, браузерге не қосымшаға шықсаң, жұмыс <b>бұғатталып, жойылады</b>. Қайта «Бастау» басылса да кіруге болмайды.</li>
+            <li>Басқа бетке, браузерге не қосымшаға шықпа: екі рет ескертіледі, <b>үшінші ретте жұмыс бұғатталады</b>. 2 минуттан ұзақ шықсаң, бірден бұғатталады. Әр шығу мұғалімге көрінеді.</li>
             <li>Мәтінді көшіру және сырттан қою жабық. Дауыспен теру де болмайды. Қоюға әрекет етсең, балл кемиді.</li>
             <li>Экранда атың мен уақыт су белгісі ретінде тұрады.</li>
             <li>Барлық тапсырма орындалмайынша жұмыс жіберілмейді.</li>
@@ -118,7 +118,8 @@ textarea.long{min-height:320px}
     </div>
     <div class="card lockcard hide" id="lockedBox">
       <h2>Жұмыс аннулданды</h2>
-      <p>Бұл құрылғыда жұмыс кезінде басқа бетке не қолданбаға шығу тіркелді, сондықтан жұмыс бұғатталды. Қайта бастауға болмайды.</p>
+      <p>Бұл құрылғыда жұмыс кезінде басқа бетке не қолданбаға шығу тіркелді, сондықтан жұмыс бұғатталды. Жазған жауаптарың сақтаулы. Төмендегі батырма арқылы жалғастыр.</p>
+      <div id="lockedResume"></div>
       <p class="mut">Аннулданған жұмыстың Word файлын мұғалімге жіберіңіз.</p>
       <div class="row"><button id="bLockedDoc">Word файлын алу</button><button class="sec" id="bTeacher2">Мұғалім бөлімі</button></div>
     </div>
@@ -233,8 +234,8 @@ th{background:var(--sky);font-weight:700;color:var(--night);white-space:nowrap}
     </div>
     <div class="card">
       <h3 style="margin:0 0 4px">Құрылғыны босату</h3>
-      <p class="mut" style="margin-top:0">Оқушының телефоны жаңсақ бұғатталса, осы батырма сол құрылғыдағы бұғатты алады.</p>
-      <button class="sec" id="bUnlock">Осы құрылғыны босату</button>
+      <p class="mut" style="margin-top:0">Оқушының телефоны жаңсақ бұғатталса, оқушының бетіндегі «Мұғалім рұқсаты» өрісіне PIN енгізіңіз — жауаптары сақталады. Төмендегі батырма жұмысты толық өшіріп, басынан бастатады.</p>
+      <button class="sec" id="bUnlock">Жұмысты өшіріп, басынан бастату</button>
     </div>
   </div>
 </section></div>
@@ -492,16 +493,48 @@ function annul(reason){
   finish();
 }
 async function keepAwake(){try{if("wakeLock" in navigator){wake=await navigator.wakeLock.request("screen")}}catch(e){}}
+var GRACE=10000, LONG_EXIT=120000, MAX_EXITS=3, blurAt=0;
+/* 10 с дейін — елеусіз; ұзағырақ — ескерту; 3-рет не 2 минуттан ұзақ — бұғат */
+function exitCheck(gap,what){
+  if(!S||!S.active||gap<=GRACE)return false;
+  S.exits=(S.exits||0)+1;S.exitSec=(S.exitSec||0)+Math.round(gap/1000);save();
+  if(gap>LONG_EXIT||S.exits>=MAX_EXITS){annul("Жұмыс кезінде "+what+" ("+S.exits+" рет, соңғысы "+Math.round(gap/1000)+" с)");return true}
+  setTimeout(function(){toast("⚠️ "+S.exits+"-ескерту: жұмыс бетінен шықтың. "+MAX_EXITS+"-ретте жұмыс бұғатталады!",7000)},300);
+  return false;
+}
 document.addEventListener("visibilitychange",function(){
   if(!S||!S.active)return;
-  if(document.hidden){S.hiddenAt=Date.now();save()}
+  if(document.hidden){blurAt=0;S.hiddenAt=S.hiddenAt||Date.now();save()}
   else{var gap=S.hiddenAt?Date.now()-S.hiddenAt:0;S.hiddenAt=0;save();
-    if(gap>1500)annul("Жұмыс кезінде басқа бетке/қолданбаға шыққан ("+Math.round(gap/1000)+" с)");else keepAwake()}
+    if(left()<=0){tryFinish(true);return}
+    if(!exitCheck(gap,"басқа бетке/қолданбаға шыққан"))keepAwake()}
 });
 window.addEventListener("pagehide",function(){if(S&&S.active){S.hiddenAt=S.hiddenAt||Date.now();save()}});
-window.addEventListener("blur",function(){if(!S||!S.active)return;clearTimeout(blurT);
-  blurT=setTimeout(function(){if(!document.hasFocus()&&!document.hidden)annul("Жұмыс кезінде басқа терезеге шыққан")},2500)});
-window.addEventListener("focus",function(){clearTimeout(blurT)});
+window.addEventListener("pageshow",function(e){if(e.persisted&&S&&S.active&&S.hiddenAt&&!document.hidden){var g=Date.now()-S.hiddenAt;S.hiddenAt=0;save();exitCheck(g,"басқа бетке шыққан")}});
+/* Терезе фокусы тек компьютерде тексеріледі: телефонда пернетақта мен хабарлама да фокусты алады */
+var TOUCH=("ontouchstart" in window)||navigator.maxTouchPoints>0;
+window.addEventListener("blur",function(){if(!TOUCH&&S&&S.active&&!document.hidden)blurAt=Date.now()});
+window.addEventListener("focus",function(){if(!blurAt)return;var g=Date.now()-blurAt;blurAt=0;exitCheck(g,"басқа терезеге шыққан")});
+
+/* Мұғалім рұқсатымен жалғастыру: жауаптар да, қалған уақыт та сақталады */
+function resumeBox(el){
+  if(!el)return;if(!S||!S.annulled){el.innerHTML="";return}
+  /* Ескі қатаң ережемен (бір рет қысқа шыққаны үшін) бұғатталғандар PIN-сіз жалғастырады */
+  var sec=/\((\d+) с\)/.exec(S.annulReason||"");
+  if(!S.exits&&!S.resumed&&!(sec&&+sec[1]>120)){
+    el.innerHTML='<div class="rulesbox" style="text-align:left"><b>Жұмысты жалғастыруға болады</b><div class="small">Жауаптарың мен қалған уақытың сақталған. Енді жұмыс бетінен шықпа.</div><button type="button" style="width:100%;margin-top:10px">Жұмысты жалғастыру</button></div>';
+    el.querySelector("button").onclick=function(){resumeRun(true)};return}
+  el.innerHTML='<div class="rulesbox" style="text-align:left"><b>Мұғалім рұқсаты</b><div class="small">Мұғалім PIN енгізсе, жұмыс тоқтаған жерінен жалғасады.</div><input type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Мұғалім PIN-і" class="codeinp" style="margin:10px 0"><button type="button" style="width:100%">Жұмысты жалғастыру</button></div>';
+  var i=el.querySelector("input");
+  el.querySelector("button").onclick=function(){if(i.value!==TEACHER_PIN){toast("PIN қате.");return}resumeRun()};
+}
+function resumeRun(self){
+  var rest=Math.max(DURATION*1000-((S.endAt||Date.now())-S.startAt),5*60*1000);
+  S.startAt=Date.now()-(DURATION*1000-rest);
+  S.annulled=false;S.annulReason="";S.result=null;S.endAt=0;S.hiddenAt=0;S.exits=self?1:0;if(!self)S.resumed=(S.resumed||0)+1;S.active=true;S.w5=0;S.w1=0;
+  finishing=false;blurAt=0;try{localStorage.removeItem(LOCK)}catch(e){}
+  save();startRun();toast("Жұмыс жалғасты. Жауаптарың сақталған.",5000);
+}
 
 /* ===== БАСТАУ ===== */
 function begin(){
@@ -558,7 +591,7 @@ function finish(){
 
 function renderResult(){
   var r=S.result,h='';
-  if(r.annulled){h+='<div class="card annul"><h1>Жұмыс аннулданды</h1><p>'+esc(S.annulReason||"Академиялық адалдық бұзылды")+'.</p><p class="mut">'+esc(S.name)+' · '+esc(S.cls)+'</p></div>'}
+  if(r.annulled){h+='<div class="card annul"><h1>Жұмыс аннулданды</h1><p>'+esc(S.annulReason||"Академиялық адалдық бұзылды")+'.</p><p class="mut">'+esc(S.name)+' · '+esc(S.cls)+'</p><div id="resResume"></div></div>'}
   else{
     var C=2*Math.PI*80,off=C*(1-r.total/30);
     h+='<div class="card res-top"><div class="disp" style="color:#b8c6d8">'+esc(S.name)+' · '+esc(S.cls)+'</div>'+
@@ -572,7 +605,7 @@ function renderResult(){
   h+='<div class="card"><h2 style="margin:0 0 4px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2><p class="mut" style="margin-top:0">Жұмысыңыз Word файлы болып дайындалды. Батырманы басып, WhatsApp не Telegram-ды таңдап, мұғаліміңізге жіберіңіз. Батырма ашылмаса, файлды жүктеп алып, чатқа тіркеп жіберіңіз.</p><div class="row">'+
      (canShare()?'<button id="bShare" style="flex:1">WhatsApp / Telegram арқылы жіберу</button>':'')+'<button class="'+(canShare()?'sec':'')+'" id="bDoc" style="flex:1">Word файлын жүктеп алу</button></div>'+(S.phone?'<p class="mut" style="margin:12px 0 0">Мұғалімнің нөмірі: <b>'+esc(S.phone)+'</b> · <a href="https://wa.me/'+esc(S.phone.replace(/\D/g,""))+'" target="_blank" rel="noopener">WhatsApp чатын ашу</a></p>':'')+'</div>';
   $("sResult").innerHTML=h;show("sResult");
-  $("bDoc").onclick=downloadDoc;if($("bShare"))$("bShare").onclick=shareDoc;
+  resumeBox($("resResume"));$("bDoc").onclick=downloadDoc;if($("bShare"))$("bShare").onclick=shareDoc;
 }
 
 /* ===== WORD ===== */
@@ -601,6 +634,7 @@ function docHtml(){
   CRIT.d.forEach(function(d,j){x+='<tr><td>'+d+'</td><td>'+c.d[j]+' / '+CRIT.m[j]+'</td></tr>'});
   x+='<tr><td><b>Барлығы</b></td><td><b>'+c.tot+' / 10</b></td></tr></table>'+(c.note.length?'<p><i>'+c.note.join(" ")+'</i></p>':'');
   if(S.pasteTries)x+='<p><i>Мәтін қою/дауыспен жазу әрекеті: '+S.pasteTries+' рет (бұғатталды).</i></p>';
+  if(S.exitSec||S.resumed)x+='<p><i>Жұмыс бетінен шығу: жалпы '+(S.exitSec||0)+' с.'+(S.resumed?' Мұғалім рұқсатымен жалғастырылды: '+S.resumed+' рет.':'')+'</i></p>';
   x+='<p style="color:#ffffff;font-size:1pt">TJBDATA:'+payload+':TJBDATA</p></body></html>';
   return x;
 }
@@ -725,21 +759,20 @@ $("bNewCode").onclick=function(){var t=tLoad();if(t.day!==today()){t.day=today()
 $("tFiles").onchange=function(e){if(e.target.files.length)readFiles(e.target.files);e.target.value=""};
 $("bExcel").onclick=excel;
 $("bClear").onclick=function(){if(confirm("Жүктелген нәтижелер тізімі өшірілсін бе?")){var t=tLoad();t.list=[];tSave(t);tRender()}};
-$("bUnlock").onclick=function(){localStorage.removeItem(LOCK);localStorage.removeItem(KEY);S=null;toast("Құрылғы босатылды.")};
+$("bUnlock").onclick=function(){if(!confirm("Осы құрылғыдағы оқушы жауаптары ӨШІРІЛЕДІ. Жалғастырасыз ба?"))return;localStorage.removeItem(LOCK);localStorage.removeItem(KEY);S=null;toast("Құрылғы босатылды.")};
 $("bLockedDoc").onclick=function(){if(S)downloadDoc()};
 $("fCode").addEventListener("input",function(){this.value=this.value.replace(/\D/g,"").slice(0,4)});
 
 function initStart(){
   var locked=localStorage.getItem(LOCK)==="1";
   $("home").classList.toggle("hide",locked);$("entry").classList.add("hide");$("lockedBox").classList.toggle("hide",!locked);
-  $("bLockedDoc").classList.toggle("hide",!(S&&S.result));
+  $("bLockedDoc").classList.toggle("hide",!(S&&S.result));resumeBox($("lockedResume"));
 }
 (function boot(){
   if(S&&S.active){
     var gap=S.hiddenAt?Date.now()-S.hiddenAt:0;
     if(left()<=0){finish();return}
-    if(gap>4000){annul("Жұмыс кезінде бет жабылып, басқа жерге шыққан");return}
-    S.hiddenAt=0;save();startRun();return;
+    S.hiddenAt=0;save();startRun();exitCheck(gap,"бет жабылып, басқа жерге шыққан");return;
   }
   if(S&&S.result&&!S.active&&localStorage.getItem(LOCK)!=="1"&&S.endAt&&Date.now()-S.endAt<3*3600*1000){renderResult();return}
   initStart();show("sStart");
