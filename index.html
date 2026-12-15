@@ -305,7 +305,7 @@ var BASE=["елбасы","назарбаев","жан серігі","жзл","м
 
 /* Мәтіннің шынайылығы: бос, мағынасыз, қайталанған мәтін есептелмейді */
 function realness(t){
-  var w=words(t);if(w.length<5)return 0;
+  var w=words(t);if(w.length<2)return 0;
   var uniq={};w.forEach(function(x){uniq[x]=1});var ur=Object.keys(uniq).length/w.length;
   var kz=(t.match(/[а-яәғқңөұүһі]/gi)||[]).length, all=(t.replace(/\s/g,"").length)||1;
   var vow=(t.match(/[аәеиоөұүыіуэюя]/gi)||[]).length/all;
@@ -314,34 +314,37 @@ function realness(t){
   return longw<0.5?0:1;
 }
 
+/* ===== РЕСМИ ШКАЛА =====
+   5 балл: 5=«5», 4=«4», 2–3=«3», 0–1=«2» · 10 балл: 9–10=«5», 7–8=«4», 5–6=«3», 0–4=«2»
+   Алдымен жауап тұтас бағаланады, содан кейін балл дескрипторларға бөлінеді.
+   Әрекет етіп жазған жұмыс 5 балдықта 2-ден, 10 балдықта 5-тен төмен болмайды. */
+function markOf(v,max){return max===10?(v>=9?5:v>=7?4:v>=5?3:2):(v>=5?5:v>=4?4:v>=2?3:2)}
+/* Дескриптор балдарының қосындысын жалпы балға теңестіру */
+function fitD(d,m,tot,keep){
+  function sum(){return d.reduce(function(a,c){return a+c},0)}
+  var i,k=0;
+  while(sum()<tot&&k++<40){for(i=0;i<d.length;i++)if(i!==keep&&d[i]<m[i]){d[i]++;break}if(i===d.length){if(keep!=null&&d[keep]<m[keep])d[keep]++;else break}}
+  while(sum()>tot&&k++<80){for(i=d.length-1;i>=0;i--)if(i!==keep&&d[i]>0){d[i]--;break}if(i<0){if(keep!=null&&d[keep]>0)d[keep]--;else break}}
+  return d;
+}
 /* 5 балдық ашық сұрақ */
 function scoreOpen(o,t){
-  var w=words(t).length,s=sents(t).length,real=realness(t),rel=hits(t,o.k1),nm=hits(t,NAMES),ex=hits(t,EX),op=hits(t,OP),co=hits(t,CO);
-  var d=[0,0,0],note=[];
-  if(!real){return {d:d,tot:0,note:["Жауап мағыналы мәтін емес не тым қысқа — есептелмеді."],w:w}}
-  if(s<=2&&w<20){ // бір-екі жай сөйлем: әрекеті үшін 2 балл
-    d[0]=1;d[1]=(rel+nm)>=1?1:0;
-    return {d:d,tot:2,note:["Жауап қысқа (бір-екі сөйлем) — әрекеті үшін балл қойылды, 4–5 сөйлем жазу керек еді."],w:w}}
-  if(o.n===6){
-    d[0]=(rel>=3&&s>=3)?2:(rel>=1||s>=2)?1:0;
-    d[1]=(ex>=1&&nm>=2)?2:(ex>=1||nm>=1)?1:0;
-    d[2]=(op>=1&&(ex>=1||nm>=2))?1:0;
-  }else if(o.n===7){
-    d[0]=(rel>=3&&s>=3)?2:(rel>=1)?1:0;
-    d[1]=(op>=1&&s>=3)?2:(op>=1||s>=3)?1:0;
-    d[2]=(co>=1||(s>=3&&op>=1))?1:0;
-  }else{
-    d[0]=(rel>=3&&s>=3)?2:(rel>=1)?1:0;
-    d[1]=(ex>=1&&nm>=2)?2:(ex>=1||nm>=2)?1:0;
-    d[2]=(co>=1||(s>=3&&rel>=3))?1:0;
-  }
-  var tot=d[0]+d[1]+d[2];
-  // еңбек үшін ең төменгі балл
-  var floor=(s>=3||rel>=2)?3:2; // әрекет етіп жазғаны үшін 2–3 балл
-  if(tot<floor){note.push("Әрекет етіп жазғаны ескерілді.");tot=floor}
-  if(rel===0)note.push("Жауап тақырыпқа толық сай емес.");
-  if(s<4)note.push("Жауап толық емес (көлемі — 4–5 сөйлем).");
-  return {d:d,tot:Math.min(5,tot),note:note,w:w};
+  var w=words(t).length,s=sents(t).length,rel=hits(t,o.k1),nm=hits(t,NAMES),ex=hits(t,EX),op=hits(t,OP),co=hits(t,CO),note=[];
+  if(!realness(t))return {d:[0,0,0],tot:0,note:[w?"Мағыналы мәтін жазылмаған.":"Жауап жазылмаған."],w:w};
+  /* Тыныс белгісін қоймаған оқушы ұтылмасын: сөйлем саны сөз санымен де есептеледі */
+  var e=Math.max(s,Math.floor(w/9)),topic=rel+nm,tot,d;
+  if(o.n===6)d=[topic>=1?1:0,(ex||nm)?1:0,(op||ex||e>=4)?1:0];
+  else if(o.n===7)d=[topic>=1?1:0,(op||e>=3)?1:0,(co||e>=4)?1:0];
+  else d=[topic>=1?1:0,(ex||nm)?1:0,(co||e>=4)?1:0];
+  var full=d[0]+d[1]+d[2];
+  if(e>=4&&topic>=2&&full===3)tot=5;
+  else if(e>=3&&topic>=1)tot=4;
+  else if(topic>=1)tot=3;
+  else tot=2;
+  if(tot<5&&e<4)note.push("Толық балл үшін 4–5 сөйлем жазу керек.");
+  if(topic===0)note.push("Тақырыпқа қатысты нақты дерек аз, жазғаны ескерілді.");
+  else if(tot===4&&e>=4)note.push("Толық балл үшін шығармадан нақты мысал мен түйін керек.");
+  return {d:fitD([d[0]?o.m[0]:0,d[1]?o.m[1]:0,d[2]?o.m[2]:0],o.m,tot),tot:tot,note:note,w:w};
 }
 
 /* Сауаттылық: жалпы жұмыстан ең көбі 2 балл */
@@ -374,30 +377,37 @@ function genreCheck(t){
   ];
   return R;
 }
+/* 10 балдық сыни пікір */
 function scoreCrit(t,allText){
-  var w=words(t).length,s=sents(t).length,real=realness(t);
-  var d=[0,0,0,0,0,0],note=[];
-  if(!real)return {d:d,tot:0,note:["Жауап мағыналы мәтін емес не тым қысқа — есептелмеді."],w:w};
-  var b=hits(t,BASE),op=hits(t,OP),ex=hits(t,EX),nm=hits(t,NAMES),co=hits(t,CO),g=hits(t,GENRE);
-  d[0]=b>=1?1:0;
-  d[1]=op>=1?1:0;
-  d[2]=(ex>=2&&nm>=2)?2:(ex>=1||nm>=2)?1:0;
-  d[3]=co>=1&&w>=50?2:(co>=1||s>=5)?1:0;
-  var gc=genreCheck(t),gok=gc.filter(function(x){return x[1]}).length;
-  d[4]=(gok>=6&&g>=3&&w>=60)?2:(gok>=3||g>=3)?1:0;
-  var gmiss=gc.filter(function(x){return !x[1]}).map(function(x){return x[0]});
-  if(gmiss.length)note.push("Сыни мақала талаптарынан жетіспейтіні: "+gmiss.join("; ")+".");
-  d[5]=w>=40?literacy(allText):Math.min(1,literacy(allText));
-  var tot=d.reduce(function(a,c){return a+c},0);
-  var rel=b+nm, floor=(w>=50||(rel>=2&&s>=3))?6:5; // әрекет етіп жазғаны үшін 5–6 балл
-  if(tot<floor){note.push("Әрекет етіп жазғаны ескерілді.");tot=floor}
-  if(rel===0)note.push("Берілген пікірге не шығармаға сілтеме аз.");
-  if(w<CRIT.min)note.push("Сыни пікір толық емес (ұсынылатын көлем — "+CRIT.min+" сөзден көп).");
-  return {d:d,tot:Math.min(10,tot),note:note,w:w};
+  var w=words(t).length,s=sents(t).length,note=[],lit=literacy(allText);
+  if(!realness(t))return {d:[0,0,0,0,0,0],tot:0,lit:2,note:[w?"Мағыналы мәтін жазылмаған.":"Жауап жазылмаған."],w:w};
+  var e=Math.max(s,Math.floor(w/9)),b=hits(t,BASE),op=hits(t,OP),ex=hits(t,EX),nm=hits(t,NAMES),co=hits(t,CO),g=hits(t,GENRE),topic=b+nm+hits(t,WORK);
+  var gc=genreCheck(t),gok=gc.filter(function(x){return x[1]}).length,tot;
+  if(w>=80&&topic>=2&&gok>=5)tot=10;
+  else if(w>=60&&topic>=2&&gok>=4)tot=9;
+  else if(w>=45&&topic>=1&&gok>=3)tot=8;
+  else if(w>=25&&topic>=1&&gok>=2)tot=7;
+  else if(topic>=1&&(w>=18||e>=3))tot=6;
+  else tot=5;
+  /* Сауаттылық бағаны түсірмейді, тек сол баға ішінде 1 балл кемітеді */
+  if(lit<2&&tot%2===0)tot--;
+  var d=[b?1:0,op?1:0,(ex||nm>=2)?2:nm?1:0,co?2:e>=5?1:0,(gok>=4||g>=3)?2:gok>=2?1:0,lit];
+  fitD(d,CRIT.m,tot,5);
+  var miss=gc.filter(function(x){return !x[1]}).map(function(x){return x[0]});
+  if(tot<10&&miss.length)note.push("Сыни мақала талаптарынан жетіспейтіні: "+miss.join("; ")+".");
+  if(w<CRIT.min)note.push("Ұсынылатын көлем — "+CRIT.min+" сөзден көп, жазылғаны — "+w+" сөз.");
+  return {d:d,tot:tot,lit:lit,note:note,w:w};
 }
 
+/* Бұрын жіберілген жұмысты жаңа шкаламен қайта есептеу */
+function regrade(x){
+  if(!x||!x.ans||!x.res||x.res.rv===2)return x;
+  var old=S;S={ans:x.ans,annulled:!!x.annul,pasteTries:x.paste||0};
+  try{x.oldTotal=x.res.total;x.res=evaluate()}finally{S=old}
+  return x;
+}
 function evaluate(){
-  var r={tests:[],open:[],crit:null,annulled:!!S.annulled,penalty:S.pasteTries>0?PASTE_PENALTY:0};
+  var r={rv:2,tests:[],open:[],crit:null,annulled:!!S.annulled,penalty:S.pasteTries>0?PASTE_PENALTY:0};
   var t1=0;TESTS.forEach(function(q,i){var ok=S.ans["t"+q.n]===q.k;r.tests.push(ok?1:0);if(ok)t1++});
   var allText=OPEN.map(function(o){return S.ans["o"+o.n]||""}).join(". ")+". "+(S.ans.c9||"");
   var t2=0;OPEN.forEach(function(o){var x=scoreOpen(o,S.ans["o"+o.n]||"");r.open.push(x);t2+=x.tot});
@@ -597,10 +607,10 @@ function renderResult(){
     h+='<div class="card res-top"><div class="disp" style="color:#b8c6d8">'+esc(S.name)+' · '+esc(S.cls)+'</div>'+
       '<div class="ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="80" fill="none" stroke="#ffffff1f" stroke-width="14"/><circle cx="90" cy="90" r="80" fill="none" stroke="#d0783a" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+off+'"/></svg><div class="c"><b>'+r.total+'</b><small>30 балдан</small></div></div>'+
       '<div class="grade">Баға: «'+r.grade+'»</div></div>';
-    var P=[["1-бөлім · тест",r.p1,5],["2-бөлім · талдау",r.p2,15],["3-бөлім · сыни пікір",r.p3,10]];
-    h+='<div class="card"><h2 style="margin:0 0 14px;font-size:1.15rem">Бөлімдер бойынша</h2><div class="parts">'+P.map(function(p){return '<div class="part"><span>'+p[0]+'</span><b>'+p[1]+' / '+p[2]+'</b><div class="bar"><div style="width:'+(p[1]/p[2]*100)+'%"></div></div></div>'}).join("")+'</div>'+
+    var P=[["1–5-тапсырма · тест",r.p1,5]].concat(OPEN.map(function(o,i){return [o.n+"-тапсырма",r.open[i].tot,5]}),[["9-тапсырма · сыни пікір",r.p3,10]]);
+    h+='<div class="card"><h2 style="margin:0 0 14px;font-size:1.15rem">Тапсырмалар бойынша</h2><div class="parts">'+P.map(function(p){return '<div class="part"><span>'+p[0]+'</span><b>'+p[1]+' / '+p[2]+' · «'+markOf(p[1],p[2])+'»</b><div class="bar"><div style="width:'+(p[1]/p[2]*100)+'%"></div></div></div>'}).join("")+'</div>'+
       (r.penalty?'<p style="color:var(--bad);margin-bottom:0">Академиялық адалдық айыппұлы: −'+r.penalty+' балл</p>':'')+
-      (r.crit.d[5]<2?'<p class="hint" style="margin-bottom:0">Сауаттылыққа назар аударыңыз: сөйлем басы бас әріппен, қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ, і) дұрыс жазылуы керек.</p>':'')+'</div>';
+      ((r.crit.lit==null?r.crit.d[5]:r.crit.lit)<2?'<p class="hint" style="margin-bottom:0">Сауаттылыққа назар аударыңыз: сөйлем басы бас әріппен, қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ, і) дұрыс жазылуы керек.</p>':'')+'</div>';
   }
   var wn=waNum(),sh=canShare(),num=wn?' (<b>+'+wn+'</b>)':'';
   h+='<div class="card"><h2 style="margin:0 0 12px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2>'+
@@ -631,11 +641,11 @@ function docHtml(){
   OPEN.forEach(function(o,i){var s=r.open[i];
     x+='<p><b>'+o.n+'. '+esc(o.q)+'</b></p><p>'+esc(A["o"+o.n]||"").replace(/\n/g,"<br>")+'</p>';
     x+='<table><tr><th>Дескриптор</th><th>Балл</th></tr>';o.d.forEach(function(d,j){x+='<tr><td>'+d+'</td><td>'+s.d[j]+' / '+o.m[j]+'</td></tr>'});
-    x+='<tr><td><b>Барлығы</b></td><td><b>'+s.tot+' / 5</b></td></tr></table>'+(s.note.length?'<p><i>'+s.note.join(" ")+'</i></p>':'')});
+    x+='<tr><td><b>Барлығы</b></td><td><b>'+s.tot+' / 5 · «'+markOf(s.tot,5)+'»</b></td></tr></table>'+(s.note.length?'<p><i>'+s.note.join(" ")+'</i></p>':'')});
   var c=r.crit;
   x+='<h2>3-бөлім</h2><p><b>9. '+esc(CRIT.q)+'</b></p><p>'+esc(A.c9||"").replace(/\n/g,"<br>")+'</p><table><tr><th>Дескриптор</th><th>Балл</th></tr>';
   CRIT.d.forEach(function(d,j){x+='<tr><td>'+d+'</td><td>'+c.d[j]+' / '+CRIT.m[j]+'</td></tr>'});
-  x+='<tr><td><b>Барлығы</b></td><td><b>'+c.tot+' / 10</b></td></tr></table>'+(c.note.length?'<p><i>'+c.note.join(" ")+'</i></p>':'');
+  x+='<tr><td><b>Барлығы</b></td><td><b>'+c.tot+' / 10 · «'+markOf(c.tot,10)+'»</b></td></tr></table>'+(c.note.length?'<p><i>'+c.note.join(" ")+'</i></p>':'');
   if(S.pasteTries)x+='<p><i>Мәтін қою/дауыспен жазу әрекеті: '+S.pasteTries+' рет (бұғатталды).</i></p>';
   if(S.exitSec||S.resumed)x+='<p><i>Жұмыс бетінен шығу: жалпы '+(S.exitSec||0)+' с.'+(S.resumed?' Мұғалім рұқсатымен жалғастырылды: '+S.resumed+' рет.':'')+'</i></p>';
   x+='<p style="color:#ffffff;font-size:1pt">TJBDATA:'+payload+':TJBDATA</p></body></html>';
@@ -712,6 +722,7 @@ function tLoad(){try{return JSON.parse(localStorage.getItem(TK))||{n:0,day:today
 function tSave(t){localStorage.setItem(TK,JSON.stringify(t))}
 function tRender(){
   var t=tLoad();if(t.day!==today()){t.day=today();t.n=0;tSave(t)}
+  if(t.list.some(function(x){return x.res&&x.res.rv!==2})){t.list.forEach(regrade);tSave(t)}
   $("tCode").innerHTML=codeFor(t.day,t.n).split("").map(function(c){return "<span>"+c+"</span>"}).join("");
   var L2=t.list.slice().sort(function(a,b){return a.name.localeCompare(b.name,"kk")});
   if(!L2.length){$("tTable").innerHTML='<p class="mut">Әзірге файл жүктелмеді.</p>';$("tStats").innerHTML="";$("tAnal").innerHTML="";return}
@@ -736,9 +747,9 @@ function detailHtml(s){
   if(s.annul)h+='<p style="color:var(--bad)"><b>Аннулданды:</b> '+esc(s.why)+'</p>';
   h+='<h4>1-бөлім · тест</h4><ol>'+TESTS.map(function(q,i){var a=A["t"+q.n];return '<li>'+(a==null?"—":esc(q.o[a]))+' '+(r.tests[i]?'<span class="tag ok">дұрыс</span>':'<span class="tag bad">қате · дұрысы: '+esc(q.o[q.k])+'</span>')+'</li>'}).join("")+'</ol>';
   OPEN.forEach(function(o,i){var x=r.open[i];
-    h+='<h4>'+o.n+'-тапсырма · '+x.tot+'/5</h4><div class="ans">'+esc(A["o"+o.n]||"").replace(/\n/g,"<br>")+'</div><div class="mut">'+o.d.map(function(d,j){return esc(d)+': <b>'+x.d[j]+'/'+o.m[j]+'</b>'}).join(" · ")+(x.note.length?'<br><i>'+esc(x.note.join(" "))+'</i>':'')+'</div>'});
+    h+='<h4>'+o.n+'-тапсырма · '+x.tot+'/5 · «'+markOf(x.tot,5)+'»</h4><div class="ans">'+esc(A["o"+o.n]||"").replace(/\n/g,"<br>")+'</div><div class="mut">'+o.d.map(function(d,j){return esc(d)+': <b>'+x.d[j]+'/'+o.m[j]+'</b>'}).join(" · ")+(x.note.length?'<br><i>'+esc(x.note.join(" "))+'</i>':'')+'</div>'});
   var c=r.crit;
-  h+='<h4>9-тапсырма · сыни пікір · '+c.tot+'/10</h4><div class="ans">'+esc(A.c9||"").replace(/\n/g,"<br>")+'</div><div class="mut">'+CRIT.d.map(function(d,j){return esc(d)+': <b>'+c.d[j]+'/'+CRIT.m[j]+'</b>'}).join(" · ")+(c.note.length?'<br><i>'+esc(c.note.join(" "))+'</i>':'')+'</div>';
+  h+='<h4>9-тапсырма · сыни пікір · '+c.tot+'/10 · «'+markOf(c.tot,10)+'»</h4><div class="ans">'+esc(A.c9||"").replace(/\n/g,"<br>")+'</div><div class="mut">'+CRIT.d.map(function(d,j){return esc(d)+': <b>'+c.d[j]+'/'+CRIT.m[j]+'</b>'}).join(" · ")+(c.note.length?'<br><i>'+esc(c.note.join(" "))+'</i>':'')+'</div>';
   return h+'</div>';
 }
 /* ===== ТЖБ ТАЛДАУЫ ===== */
@@ -793,7 +804,7 @@ function readFiles(fl){
   Array.prototype.forEach.call(files,function(f){var fr=new FileReader();
     fr.onload=function(){var txt=String(fr.result),m=txt.match(/TJBDATA:([A-Za-z0-9+\/=]+):TJBDATA/);
       if(m){try{var p=JSON.parse(b64d(m[1])),d=JSON.parse(p.d);d.bad=h32(SECRET+p.d)!==p.s;
-        t.list=t.list.filter(function(x){return x.id!==d.id});t.list.push(d);added++}catch(e){bad++}}else bad++;
+        t.list=t.list.filter(function(x){return x.id!==d.id});t.list.push(regrade(d));added++}catch(e){bad++}}else bad++;
       if(++done===files.length){tSave(t);tRender();toast("Жүктелді: "+added+(bad?" · оқылмады: "+bad:""))}};
     fr.readAsText(f,"utf-8")});
 }
@@ -836,6 +847,7 @@ function initStart(){
     if(left()<=0){finish();return}
     S.hiddenAt=0;save();startRun();exitCheck(gap,"бет жабылып, басқа жерге шыққан");return;
   }
+  if(S&&S.result&&!S.active&&S.result.rv!==2){S.result=evaluate();save()}
   if(S&&S.result&&!S.active&&localStorage.getItem(LOCK)!=="1"&&S.endAt&&Date.now()-S.endAt<3*3600*1000){renderResult();return}
   initStart();show("sStart");
 })();
