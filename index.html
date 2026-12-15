@@ -241,7 +241,7 @@ var DURATION = 45*60;                // секунд
 var KEY = "tjb2_10a_adeb_state";
 var LOCK = "tjb2_10a_adeb_locked";
 var PASTE_PENALTY = 2;
-var MIN_SEND = 11;                   // 10 сөзге дейінгі жауаппен жұмыс жіберілмейді
+var MIN_SEND = 7;                    // 6 сөзге дейінгі жауаппен жұмыс жіберілмейді
 
 /* ===== ТАПСЫРМАЛАР ===== */
 var TESTS = [
@@ -282,7 +282,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
 function b64d(s){return decodeURIComponent(escape(atob(s)))}
 function words(t){return (t||"").toLowerCase().match(/[a-zа-яәғқңөұүһіё0-9\-]+/gi)||[]}
-function sents(t){return (t||"").split(/[.!?…]+/).map(function(x){return x.trim()}).filter(function(x){return words(x).length>=2})}
+function sents(t){return (t||"").split(/[.!?…\n]+/).map(function(x){return x.trim()}).filter(function(x){return words(x).length>=2})}
 function hits(t,list){var low=(t||"").toLowerCase(),c=0,seen={};list.forEach(function(k){if(!seen[k]&&low.indexOf(k)>=0){seen[k]=1;c++}});return c}
 function gradeOf(p){return p>=26?5:p>=20?4:p>=12?3:2}
 
@@ -309,28 +309,28 @@ function scoreOpen(o,t){
   var w=words(t).length,s=sents(t).length,real=realness(t),rel=hits(t,o.k1),nm=hits(t,NAMES),ex=hits(t,EX),op=hits(t,OP),co=hits(t,CO);
   var d=[0,0,0],note=[];
   if(!real){return {d:d,tot:0,note:["Жауап мағыналы мәтін емес не тым қысқа — есептелмеді."],w:w}}
-  if(w<15&&s<=2){ // бір-екі жай сөйлем: әрекеті үшін 2 балл
+  if(s<=2&&w<20){ // бір-екі жай сөйлем: әрекеті үшін 2 балл
     d[0]=1;d[1]=(rel+nm)>=1?1:0;
-    return {d:d,tot:2,note:["Жауап қысқа (бір-екі сөйлем) — әрекеті үшін балл қойылды, толықтыру керек еді."],w:w}}
+    return {d:d,tot:2,note:["Жауап қысқа (бір-екі сөйлем) — әрекеті үшін балл қойылды, 4–5 сөйлем жазу керек еді."],w:w}}
   if(o.n===6){
-    d[0]=(rel>=3&&w>=30)?2:(rel>=1||w>=25)?1:0;
+    d[0]=(rel>=3&&s>=3)?2:(rel>=1||s>=2)?1:0;
     d[1]=(ex>=1&&nm>=2)?2:(ex>=1||nm>=1)?1:0;
     d[2]=(op>=1&&(ex>=1||nm>=2))?1:0;
   }else if(o.n===7){
-    d[0]=(rel>=3&&w>=25)?2:(rel>=1)?1:0;
-    d[1]=(op>=1&&s>=3)?2:(op>=1||s>=4)?1:0;
-    d[2]=(co>=1||(s>=4&&op>=1))?1:0;
+    d[0]=(rel>=3&&s>=3)?2:(rel>=1)?1:0;
+    d[1]=(op>=1&&s>=3)?2:(op>=1||s>=3)?1:0;
+    d[2]=(co>=1||(s>=3&&op>=1))?1:0;
   }else{
-    d[0]=(rel>=3&&w>=25)?2:(rel>=1)?1:0;
+    d[0]=(rel>=3&&s>=3)?2:(rel>=1)?1:0;
     d[1]=(ex>=1&&nm>=2)?2:(ex>=1||nm>=2)?1:0;
-    d[2]=(co>=1||(s>=4&&rel>=4))?1:0;
+    d[2]=(co>=1||(s>=3&&rel>=3))?1:0;
   }
   var tot=d[0]+d[1]+d[2];
   // еңбек үшін ең төменгі балл
-  var floor=(w>=25||s>=3||rel>=2)?3:2; // әрекет етіп жазғаны үшін 2–3 балл
+  var floor=(s>=3||rel>=2)?3:2; // әрекет етіп жазғаны үшін 2–3 балл
   if(tot<floor){note.push("Әрекет етіп жазғаны ескерілді.");tot=floor}
   if(rel===0)note.push("Жауап тақырыпқа толық сай емес.");
-  if(w<o.min)note.push("Жауап толық емес (ұсынылатын көлем — "+o.min+" сөзден көп).");
+  if(s<4)note.push("Жауап толық емес (көлемі — 4–5 сөйлем).");
   return {d:d,tot:Math.min(5,tot),note:note,w:w};
 }
 
@@ -417,8 +417,8 @@ function renderTest(){
   h+='<div class="sec-h"><div class="n">2</div><h2>Талдау</h2><span class="pt">15 балл</span></div>';
   OPEN.forEach(function(o){
     h+='<div class="card task" id="task_o'+o.n+'"><div class="qhead"><div class="qnum">'+o.n+'</div><div class="qtext">'+esc(o.q)+'</div><span class="qpts">5 балл</span></div>'+
-      '<div class="hint">Бағаланады: '+o.d.map(esc).join(" · ")+'</div>'+
-      '<textarea data-k="o'+o.n+'" data-min="'+o.min+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Жауабыңызды осында жазыңыз…">'+esc(S.ans["o"+o.n]||"")+'</textarea><div class="wc" id="wc_o'+o.n+'"></div></div>'});
+      '<div class="hint"><b>Көлемі: 4–5 сөйлем.</b> Бағаланады: '+o.d.map(esc).join(" · ")+'</div>'+
+       '<textarea data-k="o'+o.n+'" data-min="'+o.min+'" data-s="4" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Жауабыңызды осында жазыңыз…">'+esc(S.ans["o"+o.n]||"")+'</textarea><div class="wc" id="wc_o'+o.n+'"></div></div>'});
   h+='<div class="sec-h"><div class="n">3</div><h2>Сыни пікір</h2><span class="pt">10 балл</span></div>';
   var qi=CRIT.q.indexOf("«"),qe=CRIT.q.lastIndexOf("»");
   h+='<div class="card task" id="task_c9"><div class="qhead"><div class="qnum">9</div><div class="qtext">Елбасы Н. Ә. Назарбаевтың пікіріне сүйеніп, сыни пікір жазыңыз.</div><span class="qpts">10 балл</span></div>'+
@@ -442,6 +442,9 @@ function prog(){
 }
 
 function updWC(ta){var k=ta.dataset.k,w=words(ta.value).length,m=+ta.dataset.min,e=$("wc_"+k);
+  if(ta.dataset.s){var sc=sents(ta.value).length,ms=+ta.dataset.s;
+    e.innerHTML='<span>Сөйлем саны: <b>'+sc+'</b>'+(w<MIN_SEND?' · тым қысқа, жіберілмейді':sc<ms?' · толық емес, 4–5 сөйлем жазыңыз':' · жақсы')+'</span><span class="m"><div style="width:'+Math.min(100,sc/ms*100)+'%"></div></span>';
+    e.classList.toggle("lo",sc<ms||w<MIN_SEND);return}
   e.innerHTML='<span>Сөз саны: <b>'+w+'</b>'+(w<MIN_SEND?' · тым қысқа, жіберілмейді':w<m?' · толық емес, толықтырыңыз ('+m+'+ сөз)':' · жақсы')+'</span><span class="m"><div style="width:'+Math.min(100,w/m*100)+'%"></div></span>';e.classList.toggle("lo",w<m)}
 
 /* Қою, сүйреу, дауыспен жазу — жабық */
@@ -516,12 +519,12 @@ function missing(){
 function tryFinish(auto){
   if(!auto){
     var m=missing();
-    if(m.length){$("finMsg").innerHTML='<span style="color:#ff9b9b">Жұмыс жіберілмейді: '+m.join(", ")+'-тапсырма орындалмаған не тым қысқа (10 сөзден аз). Толықтырып, қайта басыңыз.</span>';toast("Жіберілмейді: "+m.join(", ")+"-тапсырма орындалмаған не тым қысқа.");return}
-    var short=[];OPEN.forEach(function(o){if(words(S.ans["o"+o.n]).length<o.min)short.push(o.n)});if(words(S.ans.c9).length<CRIT.min)short.push(9);
+    if(m.length){$("finMsg").innerHTML='<span style="color:#ff9b9b">Жұмыс жіберілмейді: '+m.join(", ")+'-тапсырма орындалмаған не тым қысқа (бес-алты сөз ғана). Толықтырып, қайта басыңыз.</span>';toast("Жіберілмейді: "+m.join(", ")+"-тапсырма орындалмаған не тым қысқа.");return}
+    var short=[];OPEN.forEach(function(o){if(sents(S.ans["o"+o.n]).length<4)short.push(o.n)});if(words(S.ans.c9).length<CRIT.min)short.push(9);
     var gm=genreCheck(S.ans.c9||"").filter(function(x){return !x[1]}).map(function(x){return x[0]});
     if((short.length||gm.length)&&!S.shortWarned){S.shortWarned=1;save();
       var msg='';
-      if(short.length)msg+=short.join(", ")+'-тапсырма көрсетілген сөз санынан аз — толық емес. ';
+      if(short.length)msg+=short.join(", ")+'-тапсырма көрсетілген көлемнен аз (6–8-тапсырма: 4–5 сөйлем, 9-тапсырма: '+CRIT.min+'+ сөз) — толық емес. ';
       if(gm.length)msg+='9-тапсырмада сыни мақала талаптары толық орындалмаған: '+gm.map(esc).join('; ')+'. ';
       $("finMsg").innerHTML='<span style="color:#f3b27a">'+msg+'Аяқтаңыз, толықтырыңыз. Солай жібергіңіз келсе, «Аяқтау және жіберу» батырмасын тағы бір басыңыз.</span>';
       toast("Жұмыс толық емес — толықтырыңыз.");return}
