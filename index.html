@@ -602,10 +602,13 @@ function renderResult(){
       (r.penalty?'<p style="color:var(--bad);margin-bottom:0">Академиялық адалдық айыппұлы: −'+r.penalty+' балл</p>':'')+
       (r.crit.d[5]<2?'<p class="hint" style="margin-bottom:0">Сауаттылыққа назар аударыңыз: сөйлем басы бас әріппен, қазақ әріптері (ә, ғ, қ, ң, ө, ұ, ү, һ, і) дұрыс жазылуы керек.</p>':'')+'</div>';
   }
-  h+='<div class="card"><h2 style="margin:0 0 4px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2><p class="mut" style="margin-top:0">Жұмысыңыз Word файлы болып дайындалды. Батырманы басып, WhatsApp не Telegram-ды таңдап, мұғаліміңізге жіберіңіз. Батырма ашылмаса, файлды жүктеп алып, чатқа тіркеп жіберіңіз.</p><div class="row">'+
-     (canShare()?'<button id="bShare" style="flex:1">WhatsApp / Telegram арқылы жіберу</button>':'')+'<button class="'+(canShare()?'sec':'')+'" id="bDoc" style="flex:1">Word файлын жүктеп алу</button></div>'+(S.phone?'<p class="mut" style="margin:12px 0 0">Мұғалімнің нөмірі: <b>'+esc(S.phone)+'</b> · <a href="https://wa.me/'+esc(S.phone.replace(/\D/g,""))+'" target="_blank" rel="noopener">WhatsApp чатын ашу</a></p>':'')+'</div>';
+  var wn=waNum();
+  h+='<div class="card"><h2 style="margin:0 0 4px;font-size:1.15rem">Жұмысты мұғалімге жіберу</h2><p class="mut" style="margin-top:0">Батырманы бассаңыз, Word файлы телефонға жүктеледі де, мұғалімнің WhatsApp чаты'+(wn?' (<b>+'+wn+'</b>)':'')+' ашылады.</p>'+
+     (wn?'<button id="bWa" style="width:100%">Мұғалімге WhatsApp-пен жіберу</button>':'')+
+     '<div class="hint" style="margin-bottom:12px"><b>Чат ашылған соң:</b><br>1. 📎 белгісін басып, «Құжат» (Документ) таңдаңыз.<br>2. <b>'+esc(fileName())+'</b> файлын таңдаңыз.<br>3. «Жіберу» батырмасын басыңыз.</div>'+
+     '<div class="row"><button class="sec" id="bDoc" style="flex:1">Word файлын жүктеп алу</button>'+(canShare()?'<button class="sec" id="bShare" style="flex:1">Telegram не басқа жолмен жіберу</button>':'')+'</div></div>';
   $("sResult").innerHTML=h;show("sResult");
-  resumeBox($("resResume"));$("bDoc").onclick=downloadDoc;if($("bShare"))$("bShare").onclick=shareDoc;
+  resumeBox($("resResume"));$("bDoc").onclick=downloadDoc;if($("bWa"))$("bWa").onclick=sendWa;if($("bShare"))$("bShare").onclick=shareDoc;
 }
 
 /* ===== WORD ===== */
@@ -641,6 +644,14 @@ function docHtml(){
 function docBlob(){return new Blob(["﻿"+docHtml()],{type:"application/msword"})}
 function downloadDoc(){var a=document.createElement("a");a.href=URL.createObjectURL(docBlob());a.download=fileName();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 function canShare(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.doc",{type:"application/msword"})]}))}catch(e){return false}}
+/* 8 7xx… және 7xx… нөмірлерін халықаралық түрге келтіру */
+function waNum(){var d=String(S.phone||"").replace(/[^0-9]/g,"");if(d.length===11&&d.charAt(0)==="8")d="7"+d.slice(1);if(d.length===10)d="7"+d;return d.length>=11?d:""}
+function sendWa(){
+  var r=S.result,t="Сәлеметсіз бе! "+S.name+", "+S.cls+". Қазақ әдебиеті, ТЖБ №2. "+(r.annulled?"Жұмыс аннулданған.":"Балл: "+r.total+"/30, баға: «"+r.grade+"».")+" Word файлын тіркеп жіберемін.";
+  var u="https://wa.me/"+waNum()+"?text="+encodeURIComponent(t);
+  downloadDoc();
+  if(!window.open(u,"_blank"))location.href=u;
+}
 function shareDoc(){var f=new File([docBlob()],fileName(),{type:"application/msword"});
   navigator.share({files:[f],title:"ТЖБ №2 — "+S.name}).catch(function(){downloadDoc()})}
 
