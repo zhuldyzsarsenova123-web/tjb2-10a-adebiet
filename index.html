@@ -224,8 +224,8 @@ th{background:var(--sky);font-weight:700;color:var(--night);white-space:nowrap}
     </div>
     <div class="card">
       <h2 style="margin:0 0 4px">Нәтижелер</h2>
-      <p class="mut" style="margin-top:0">Оқушылар жіберген Word (.doc) файлдарын жүктеңіз — бірнешеуін бірден таңдауға болады.</p>
-      <label class="drop"><input type="file" id="tFiles" multiple accept=".doc,.htm,.html"><b style="color:var(--cu)">Файлдарды таңдау</b><div class="mut">.doc файлдары</div></label>
+      <p class="mut" style="margin-top:0">Оқушылар жіберген Word файлдарын жүктеңіз — бірнешеуін бірден таңдауға болады.</p>
+      <label class="drop"><input type="file" id="tFiles" multiple accept=".docx,.doc,.htm,.html"><b style="color:var(--cu)">Файлдарды таңдау</b><div class="mut">.docx не .doc файлдары</div></label>
       <div id="tStats"></div>
       <div id="tAnal"></div>
       <div class="scroll" id="tTable"></div>
@@ -612,7 +612,7 @@ function renderResult(){
 }
 
 /* ===== WORD ===== */
-function fileName(){return ("10А_ТЖБ2_адебиет_"+S.name).replace(/[^\wа-яәғқңөұүһіА-ЯӘҒҚҢӨҰҮҺІ\- ]/gi,"").replace(/\s+/g,"_")+".doc"}
+function fileName(){return ("10А_ТЖБ2_адебиет_"+S.name).replace(/[^\wа-яәғқңөұүһіА-ЯӘҒҚҢӨҰҮҺІ\- ]/gi,"").replace(/\s+/g,"_")+".docx"}
 function docHtml(){
   var r=S.result||evaluate(),A=S.ans,dt=new Date(S.endAt||Date.now());
   var data={v:1,id:S.id,name:S.name,cls:S.cls,start:S.startAt,end:S.endAt,ans:A,res:r,paste:S.pasteTries||0,annul:!!S.annulled,why:S.annulReason||""};
@@ -641,9 +641,56 @@ function docHtml(){
   x+='<p style="color:#ffffff;font-size:1pt">TJBDATA:'+payload+':TJBDATA</p></body></html>';
   return x;
 }
-function docBlob(){return new Blob(["﻿"+docHtml()],{type:"application/msword"})}
+/* ===== НАҒЫЗ .DOCX (телефонда да ашылады) ===== */
+var DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+function crc32(b){var c=~0;for(var i=0;i<b.length;i++){c^=b[i];for(var k=0;k<8;k++)c=c&1?(c>>>1)^0xEDB88320:c>>>1}return ~c>>>0}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],cd=[],off=0,cdLen=0;
+  function le(list){var a=[];list.forEach(function(x){for(var i=0;i<x[1];i++)a.push(Math.floor(x[0]/Math.pow(256,i))%256)});return new Uint8Array(a)}
+  files.forEach(function(f){var n=enc.encode(f[0]),d=enc.encode(f[1]),c=crc32(d);
+    var common=[[20,2],[0,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+    var h=le([[0x04034b50,4]].concat(common)),e=le([[0x02014b50,4],[20,2]].concat(common,[[0,2],[0,2],[0,2],[0,4],[off,4]]));
+    parts.push(h,n,d);cd.push(e,n);off+=h.length+n.length+d.length;cdLen+=e.length+n.length});
+  return new Blob(parts.concat(cd,[le([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[cdLen,4],[off,4],[0,2]])]),{type:DOCX});
+}
+function docxBlob(html){
+  var body=new DOMParser().parseFromString(html,"text/html").body,BLOCK={P:1,H1:1,H2:1,H3:1,H4:1,DIV:1,LI:1};
+  function clean(s){return esc(Array.prototype.filter.call(s,function(c){var n=c.charCodeAt(0);return n>31||n===9}).join(""))}
+  function run(t,s){t=t.split(String.fromCharCode(10)).join(" ");if(!t)return "";
+    return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'+(s.b?'<w:b/>':'')+(s.i?'<w:i/>':'')+(s.h?'<w:vanish/>':'')+(s.c?'<w:color w:val="'+s.c+'"/>':'')+'<w:sz w:val="'+s.z+'"/></w:rPr><w:t xml:space="preserve">'+clean(t)+'</w:t></w:r>'}
+  function inl(n,s){var o="";Array.prototype.forEach.call(n.childNodes,function(c){
+    if(c.nodeType===3)o+=run(c.nodeValue,s);
+    else if(c.nodeType===1){if(c.tagName==="BR")o+='<w:r><w:br/></w:r>';
+      else o+=inl(c,{b:s.b||c.tagName==="B"||c.tagName==="STRONG",i:s.i||c.tagName==="I"||c.tagName==="EM",c:s.c,z:s.z,h:s.h})}});return o}
+  function para(n,s,pre){return '<w:p><w:pPr>'+(s.keep?'<w:keepNext/>':'')+'<w:spacing w:before="'+(s.sb||0)+'" w:after="'+(s.sa==null?120:s.sa)+'"/></w:pPr>'+(pre?run(pre,s):"")+inl(n,s)+'</w:p>'}
+  function table(t){
+    var rows=Array.prototype.slice.call(t.rows),w=[],sum=0,W=9600;
+    rows.forEach(function(r){var k=0;Array.prototype.forEach.call(r.cells,function(c){if(c.colSpan===1)w[k]=Math.max(w[k]||6,Math.min(46,c.textContent.length+2));k+=c.colSpan})});
+    for(var i=0;i<w.length;i++){w[i]=w[i]||6;sum+=w[i]}
+    w=w.map(function(x){return Math.round(x/sum*W)});
+    var bd=["top","left","bottom","right","insideH","insideV"].map(function(x){return '<w:'+x+' w:val="single" w:sz="4" w:space="0" w:color="999999"/>'}).join("");
+    return '<w:tbl><w:tblPr><w:tblW w:w="'+W+'" w:type="dxa"/><w:tblBorders>'+bd+'</w:tblBorders></w:tblPr><w:tblGrid>'+w.map(function(x){return '<w:gridCol w:w="'+x+'"/>'}).join("")+'</w:tblGrid>'+
+      rows.map(function(r){var k=0;return '<w:tr><w:trPr><w:cantSplit/></w:trPr>'+Array.prototype.map.call(r.cells,function(c){var cw=0;for(var j=0;j<c.colSpan;j++)cw+=w[k++]||0;
+        return '<w:tc><w:tcPr><w:tcW w:w="'+cw+'" w:type="dxa"/>'+(c.colSpan>1?'<w:gridSpan w:val="'+c.colSpan+'"/>':'')+'</w:tcPr>'+para(c,{b:c.tagName==="TH",z:w.length>6?18:24,sa:20,sb:20})+'</w:tc>'}).join("")+'</w:tr>'}).join("")+'</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>'}
+  function walk(n){var o="";Array.prototype.forEach.call(n.childNodes,function(c){
+    if(c.nodeType===3){if(c.nodeValue.trim())o+='<w:p>'+run(c.nodeValue,{z:26})+'</w:p>';return}
+    if(c.nodeType!==1||c.tagName==="STYLE")return;
+    var T=c.tagName;
+    if(T==="TABLE"){o+=table(c);return}
+    if(BLOCK[T]&&!c.querySelector("table,p,h1,h2,h3,ul,ol")){
+      var data=c.textContent.indexOf("TJBDATA:")===0,H=T.charAt(0)==="H";
+      o+=para(c,{z:data?2:T==="H1"?32:H?28:26,b:H,keep:H,sb:H?160:0,h:data,c:data?"FFFFFF":(c.getAttribute("style")||"").indexOf("a8323a")>=0?"A8323A":""},T==="LI"?"• ":"");return}
+    if(BLOCK[T]||T==="UL"||T==="OL"||T==="SECTION"){o+=walk(c);return}
+    o+=para(c,{z:26})});return o}
+  var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',O="http://schemas.openxmlformats.org/";
+  return zipStore([
+    ["[Content_Types].xml",X+'<Types xmlns="'+O+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="'+DOCX+'.main+xml"/></Types>'],
+    ["_rels/.rels",X+'<Relationships xmlns="'+O+'package/2006/relationships"><Relationship Id="rId1" Type="'+O+'officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/document.xml",X+'<w:document xmlns:w="'+O+'wordprocessingml/2006/main"><w:body>'+walk(body)+'<w:p/><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1300" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>']]);
+}
+function docBlob(){return docxBlob(docHtml())}
 function downloadDoc(){var a=document.createElement("a");a.href=URL.createObjectURL(docBlob());a.download=fileName();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
-function canShare(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.doc",{type:"application/msword"})]}))}catch(e){return false}}
+function canShare(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.docx",{type:DOCX})]}))}catch(e){return false}}
 /* 8 7xx… және 7xx… нөмірлерін халықаралық түрге келтіру */
 function waNum(){var d=String(S.phone||"").replace(/[^0-9]/g,"");if(d.length===11&&d.charAt(0)==="8")d="7"+d.slice(1);if(d.length===10)d="7"+d;return d.length>=11?d:""}
 function sendWa(){
@@ -652,7 +699,7 @@ function sendWa(){
   downloadDoc();
   if(!window.open(u,"_blank"))location.href=u;
 }
-function shareDoc(){var f=new File([docBlob()],fileName(),{type:"application/msword"});
+function shareDoc(){var f=new File([docBlob()],fileName(),{type:DOCX});
   navigator.share({files:[f],title:"ТЖБ №2 — "+S.name}).catch(function(){downloadDoc()})}
 
 /* ===== МҰҒАЛІМ ===== */
@@ -733,7 +780,7 @@ function reportDoc(){
   x+='<li>Төмен балл алған оқушылармен қосымша жеке жұмыс жүргізу.</li></ul>';
   x+='<h2>7. Оқушылар тізімі</h2><table><tr><th>№</th><th>Оқушы</th><th>Тест (5)</th><th>6 (5)</th><th>7 (5)</th><th>8 (5)</th><th>9 (10)</th><th>Барлығы (30)</th><th>Баға</th></tr>'+L2.map(function(s,i){var r=s.res;return '<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+(s.annul?' (аннулданды)':'')+'</td><td>'+r.p1+'</td><td>'+r.open[0].tot+'</td><td>'+r.open[1].tot+'</td><td>'+r.open[2].tot+'</td><td>'+r.p3+'</td><td>'+r.total+'</td><td>'+r.grade+'</td></tr>'}).join("")+'</table>';
   x+='<p style="margin-top:20px">Пән мұғалімі: ____________________</p></body></html>';
-  var el=document.createElement("a");el.href=URL.createObjectURL(new Blob(["\ufeff"+x],{type:"application/msword"}));el.download="10А_ТЖБ2_адебиет_талдау.doc";document.body.appendChild(el);el.click();setTimeout(function(){el.remove()},1500);
+  var el=document.createElement("a");el.href=URL.createObjectURL(docxBlob(x));el.download="10А_ТЖБ2_адебиет_талдау.docx";document.body.appendChild(el);el.click();setTimeout(function(){el.remove()},1500);
 }
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="bReport")reportDoc()});
 function readFiles(fl){
